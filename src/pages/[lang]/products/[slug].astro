@@ -359,6 +359,9 @@ const others = hangable(products).filter((other) => other.id !== product.id);
       pictures.forEach((img) => (img.hidden = img !== match));
       const shown = root.querySelector('[data-shown]');
       if (shown) shown.textContent = `${d.lShown} ${match.dataset.cutLabel}`;
+      // the round close-up belongs to the cut-outs; beside a borrowed photo it could show another colour
+      const loupe = root.querySelector<HTMLElement>('.stage .loupe');
+      if (loupe) loupe.hidden = !!match.closest('.stand');
       // no picture of this colour at all: say so, right beside the choice
       const note = root.querySelector<HTMLElement>('[data-mismatch]')!;
       const differs = match.dataset.cut !== key;

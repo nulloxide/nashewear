@@ -67,6 +67,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
                     formats={['avif']} fallbackFormat="webp"
                     widths={[120, 200, 320]}
                     sizes="12vw"
+                    loading="eager"
                     quality={60}
                     pictureAttributes={{ style: 'display:contents' }}
                   />
@@ -86,6 +87,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
             widths={[360, 560, 800]}
             sizes="(min-width: 60rem) 34vw, 72vw"
             quality={62}
+            loading="eager"
             fetchpriority="high"
             pictureAttributes={{ style: 'display:contents' }}
           />
