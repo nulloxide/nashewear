@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const s = t(lang);
 ---
 
-<section class="order" id="order" aria-labelledby="order-title">
+<section class="order" id="order" data-dark aria-labelledby="order-title">
   <div class="wrap grid">
     <div class="lead">
       <h2 id="order-title">{s.order.title}</h2>
@@ -75,7 +75,7 @@ const s = t(lang);
   }
   :lang(fa) h2 {
     max-width: 8ch;
-    font-weight: 200;
+    font-weight: 300;
   }
   .peek {
     position: absolute;

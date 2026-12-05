@@ -1,5 +1,8 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+// A real T-shirt, laid flat, to show where the two measurements are taken.
+import flat from '../../assets/products/persian-cat/cut-teal.png';
 import { fits } from '../../data/catalog';
 import { formatNumber } from '../../lib/catalog';
 import { links } from '../../data/site';
@@ -17,8 +20,28 @@ const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
 <Base lang={lang} title={s.sizes.title} description={s.sizes.intro} route="size-guide">
   <div class="wrap page">
     <header class="top">
-      <h1>{s.sizes.title}</h1>
-      <p class="intro">{s.sizes.intro}</p>
+      <div class="words">
+        <h1>{s.sizes.title}</h1>
+        <p class="intro">{s.sizes.intro}</p>
+        <p class="how">{s.sizes.how}</p>
+      </div>
+      <figure class="measure">
+        <div class="shirt cut">
+          <Picture
+            src={flat}
+            alt={s.sizes.figure}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[320, 480, 640]}
+            sizes="(min-width: 60rem) 26rem, 78vw"
+            quality={64}
+            loading="eager"
+            pictureAttributes={{ style: 'display:contents' }}
+          />
+          <span class="line across" aria-hidden="true"><span class="label">{s.product.chest}</span></span>
+          <span class="line down" aria-hidden="true"><span class="label">{s.product.length}</span></span>
+        </div>
+      </figure>
     </header>
 
     <div class="fits">
@@ -44,7 +67,7 @@ const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
                   {fit.sizes.map((size) => (
                     <tr>
                       <th scope="row">{size[lang]}</th>
-                      <td>{size.suits ?? '–'}</td>
+                      <td><span dir="ltr">{size.suits ?? '–'}</span></td>
                       <td>{cm(size.chest)}</td>
                       <td>{cm(size.length)}</td>
                     </tr>
@@ -70,6 +93,11 @@ const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
   }
   .top {
     display: grid;
+    gap: 2.5rem;
+  }
+  .words {
+    display: grid;
+    align-content: start;
     gap: 1.25rem;
     max-width: 44rem;
   }
@@ -77,8 +105,86 @@ const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
     font-size: var(--step-4);
     font-weight: 300;
   }
-  :lang(fa) h1 {
-    font-weight: 200;
+  .how {
+    max-width: 34rem;
+    color: var(--ink-soft);
+  }
+
+  /* Where the two measurements are taken, drawn over a real T-shirt. */
+  .measure {
+    justify-self: center;
+    width: min(100%, 26rem);
+  }
+  .shirt {
+    position: relative;
+  }
+  .shirt :global(img) {
+    width: 100%;
+  }
+  .line {
+    position: absolute;
+    background: var(--paper);
+  }
+  .line::before,
+  .line::after {
+    content: '';
+    position: absolute;
+    background: var(--paper);
+  }
+  /* chest width: straight across, just under the sleeves */
+  .across {
+    top: 61%;
+    left: 18.5%;
+    right: 17%;
+    height: 2px;
+  }
+  .across::before,
+  .across::after {
+    top: -0.35rem;
+    width: 2px;
+    height: calc(0.7rem + 2px);
+  }
+  .across::before {
+    left: 0;
+  }
+  .across::after {
+    right: 0;
+  }
+  /* length: from the highest point of the shoulder to the hem */
+  .down {
+    top: 5%;
+    bottom: 1.5%;
+    left: 27%;
+    width: 2px;
+  }
+  .down::before,
+  .down::after {
+    left: -0.35rem;
+    width: calc(0.7rem + 2px);
+    height: 2px;
+  }
+  .down::before {
+    top: 0;
+  }
+  .down::after {
+    bottom: 0;
+  }
+  .line .label {
+    position: absolute;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .across .label {
+    top: 0.7rem;
+    left: 62%;
+    translate: -50% 0;
+  }
+  .down .label {
+    top: 78%;
+    left: 0.7rem;
   }
   .intro {
     max-width: 34rem;
@@ -88,16 +194,18 @@ const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
   :lang(fa) .intro {
     line-height: 1.85;
   }
+  /* The tables sit on the lighter paper tone, like the order box on a piece's page. */
   .fits {
     display: grid;
-    gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+    gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
     margin-top: clamp(3rem, 2rem + 4vw, 6rem);
   }
   .fit {
     display: grid;
     gap: 1rem;
-    border-top: 1px solid var(--ink);
-    padding-top: 1rem;
+    padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+    border-radius: 4px;
+    background: var(--paper);
   }
   .fit h2 {
     font-size: var(--step-2);
@@ -141,7 +249,18 @@ const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
     gap: 0.6rem;
     margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
+  .fit tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+  }
   @media (min-width: 60rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4rem;
+    }
+    .measure {
+      width: 26rem;
+    }
     .fit {
       grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
       gap: 2rem;

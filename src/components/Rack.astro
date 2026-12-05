@@ -1,16 +1,18 @@
 ---
 // The rail: real garments, lifted from the photos, hanging in a row.
-// On a desktop the page's own scrolling slides the rail sideways (and it can be dragged);
-// on a phone it is swiped. The garments swing like hangers when the rail moves or a pointer brushes them.
+// With a mouse, the row slides along as the page scrolls past it, and it can be dragged,
+// swiped sideways on a trackpad or stepped with the arrows; on a phone it is swiped.
+// The garments swing like hangers when the rail moves or a pointer brushes them.
+// With `pin`, the section instead holds still on desktop until the whole row has gone by.
 import { Picture } from 'astro:assets';
-import { formatPrice, hasPriceRange, lowestPrice, mainCut, type Product } from '../lib/catalog';
+import { formatPrice, hasPriceRange, isPersian, lowestPrice, mainCut, type Product } from '../lib/catalog';
 import { path, t, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   products: Product[];
   title: string;
-  /** Hold the section in place on desktop while the page's scrolling moves the rail. */
+  /** Hold the section in place on desktop until the page's scrolling has moved the whole row past. */
   pin?: boolean;
   id?: string;
 }
@@ -64,7 +66,9 @@ const s = t(lang);
                       </span>
                     </span>
                     <span class="tag">
-                      <span class="name">{product.data.name[lang]}</span>
+                      <span class:list={['name', { persian: isPersian(product.data.name[lang]) }]}>
+                        {product.data.name[lang]}
+                      </span>
                       <span class="price">
                         {hasPriceRange(product) && <span>{s.collection.from} </span>}
                         {formatPrice(lowestPrice(product), lang)}
@@ -88,9 +92,12 @@ const s = t(lang);
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 60rem) and (min-height: 38rem) and (hover: hover) and (pointer: fine)');
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
   // In the held-still mode, this much page scrolling moves the rail by one pixel.
   const RATIO = 0.75;
+  // Otherwise the row slides this far sideways for each pixel the page scrolls past it.
+  const DRIFT = 0.55;
 
   document.querySelectorAll<HTMLElement>('[data-rack]').forEach((rack) => {
     const view = rack.querySelector<HTMLElement>('[data-view]')!;
@@ -112,6 +119,9 @@ const s = t(lang);
     let wanted = 0; // where the page's scrolling says it should be
     let lastPos = 0;
     let running = false;
+    let inView = false;
+    let lastY = window.scrollY;
+    let drift = 0; // sideways movement still owed to the page's scrolling
 
     const position = () => (pinned ? shown : Math.abs(view.scrollLeft));
 
@@ -152,6 +162,12 @@ const s = t(lang);
         } else {
           shown = wanted;
         }
+      } else if (Math.abs(drift) >= 1) {
+        // ease the row after the page, a whole pixel at a time
+        const move = Math.trunc(drift * 0.22) || Math.sign(drift);
+        drift -= move;
+        moveBy(move);
+        busy = true;
       }
       const pos = position();
       const speed = (pos - lastPos) * sign; // how far the row moved on screen this frame
@@ -189,11 +205,24 @@ const s = t(lang);
       } else view.scrollLeft += rtl ? -amount : amount;
     }
 
+    new IntersectionObserver((entries) => {
+      inView = entries[entries.length - 1]!.isIntersecting;
+    }).observe(rack);
+
     window.addEventListener(
       'scroll',
       () => {
-        if (!pinned) return;
-        wanted = clamp((window.scrollY - top) / RATIO, 0, travel);
+        const y = window.scrollY;
+        const dy = clamp(y - lastY, -innerHeight, innerHeight);
+        lastY = y;
+        if (pinned) {
+          wanted = clamp((y - top) / RATIO, 0, travel);
+          wake();
+          return;
+        }
+        // the page is scrolling past the rail: the row comes along, without holding the page
+        if (!inView || dragging || !travel || !mouse.matches || reduce.matches) return;
+        drift += dy * DRIFT;
         wake();
       },
       { passive: true },
@@ -228,6 +257,7 @@ const s = t(lang);
       dragging = true;
       moved = 0;
       fling = 0;
+      drift = 0;
       lastX = event.clientX;
     });
     window.addEventListener('pointermove', (event) => {
@@ -288,8 +318,12 @@ const s = t(lang);
           const y = window.scrollY;
           const to = clamp(y + amount * RATIO, Math.min(y, top), Math.max(y, top + travel * RATIO));
           window.scrollTo({ top: to, behavior: 'smooth' });
+        } else if (reduce.matches) moveBy(amount);
+        else {
+          // owed like the page's scrolling, so the two never fight over the row
+          drift += amount;
+          wake();
         }
-        else view.scrollBy({ left: rtl ? -amount : amount, behavior: 'smooth' });
       });
     });
     track.addEventListener('focusin', (event) => {
@@ -372,6 +406,11 @@ const s = t(lang);
       display: flex;
     }
   }
+  @media (min-width: 60rem) {
+    .rack {
+      --w: min(clamp(15rem, 21vw, 21rem), 40vh);
+    }
+  }
 
   .stage {
     position: relative;
@@ -394,6 +433,12 @@ const s = t(lang);
   }
   .view::-webkit-scrollbar {
     display: none;
+  }
+  /* a mouse moves the row smoothly; snapping is for fingers */
+  @media (hover: hover) and (pointer: fine) {
+    .view {
+      scroll-snap-type: none;
+    }
   }
   .track {
     display: flex;
@@ -465,6 +510,10 @@ const s = t(lang);
   }
   :lang(fa) .name {
     line-height: 1.5;
+  }
+  .name.persian {
+    font-weight: 300;
+    font-size: calc(var(--step-1) * 0.94);
   }
   .price {
     font-size: var(--step--1);

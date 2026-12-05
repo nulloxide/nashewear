@@ -118,7 +118,7 @@ ol[role='list'] {
   list-style: none;
 }
 
-/* Display type: the label's light serif. Persian falls to Vazirmatn, set just as light. */
+/* Display type: the label's light serif. Persian falls to Vazirmatn, one step sturdier so its fine strokes and dots hold. */
 h1,
 h2,
 .display {
@@ -129,7 +129,7 @@ h2,
   text-wrap: balance;
 }
 :lang(fa) :is(h1, h2, .display) {
-  font-weight: 250;
+  font-weight: 300;
   line-height: 1.3;
   letter-spacing: 0;
 }
@@ -145,14 +145,23 @@ a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
+/* The focus ring is ink on the light cloth and paper on the dark; the orange thread is too faint for it. */
 :focus-visible {
-  outline: 2px solid var(--thread);
+  outline: 2px solid var(--focus, var(--ink));
   outline-offset: 3px;
   border-radius: 2px;
 }
+[data-dark] {
+  --focus: var(--paper);
+}
 ::selection {
-  background: var(--thread);
+  background: var(--green);
   color: var(--paper);
+}
+[data-dark]::selection,
+[data-dark] ::selection {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .wrap {
@@ -169,6 +178,7 @@ a {
   letter-spacing: 0.01em;
 }
 :lang(fa) .label {
+  font-weight: 500;
   letter-spacing: 0;
   line-height: 1.6;
 }

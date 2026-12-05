@@ -48,3 +48,6 @@ export function mainCut(product: Product) {
 export function hangable(products: Product[]): Product[] {
   return products.filter((product) => !mainCut(product).worn);
 }
+
+/** True when a piece of text is written in Persian letters (some names are, most are Latin). */
+export const isPersian = (text: string) => /[\u0600-\u06FF]/.test(text);

@@ -10,16 +10,18 @@ interface Props {
 const { lang, route, dark = false } = Astro.props;
 const s = t(lang);
 const other = otherLang(lang);
+// On a piece's page, "Order" leads to that piece's own choices and order buttons.
+const order = route.startsWith('products/') ? '#order' : `${path(lang)}#order`;
 ---
 
-<header class:list={['head', { dark }]}>
+<header class:list={['head', { dark }]} data-dark={dark ? '' : undefined}>
   <div class="wrap bar">
     <a class="mark" href={path(lang)} lang="en" aria-label={site.name}>NASHÉ</a>
     <nav aria-label={s.nav.main}>
       <ul role="list" class="label">
         <li><a href={`${path(lang)}#collection`}>{s.nav.collection}</a></li>
         <li class="wide"><a href={path(lang, 'size-guide')}>{s.nav.sizes}</a></li>
-        <li><a href={`${path(lang)}#order`}>{s.nav.order}</a></li>
+        <li><a href={order}>{s.nav.order}</a></li>
         <li>
           <a class="lang" href={path(other, route)} lang={other} hreflang={other} data-set-lang={other}>
             {languages[other]}

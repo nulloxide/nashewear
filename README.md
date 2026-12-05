@@ -77,9 +77,9 @@ Photograph the garment flat or on a hanger against a plain wall for the cleanest
 - All interface text, in both languages: `src/i18n/ui.ts`
 - Colours and type: the top of `src/styles/global.css`
 - The embroidered characters on the home page: `src/assets/cast/`
-- Whether the rail holds still while the page scrolls it sideways (desktop only):
-  the word `pin` on `<Rack … pin />` in `src/pages/[lang]/index.astro`. Remove it for a
-  plain row that is swiped or dragged.
+- How the rail moves on a desktop: by default it slides along as the page scrolls past it,
+  and can be dragged. To make it hold the screen until the whole row has gone by, add the
+  word `pin` to `<Rack … />` in `src/pages/[lang]/index.astro`.
 
 ## Fonts
 

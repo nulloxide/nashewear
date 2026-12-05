@@ -50,7 +50,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
 ---
 
 <Base lang={lang} image={preview?.src} dark>
-  <section class="hero" data-hero>
+  <section class="hero" data-hero data-dark>
     <div class="wrap hero-in">
       <h1 class="title">
         {
@@ -117,7 +117,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
     </a>
   </section>
 
-  {rail.length > 0 && <Rack lang={lang} products={rail} title={s.rack.title} pin />}
+  {rail.length > 0 && <Rack lang={lang} products={rail} title={s.rack.title} />}
 
   <section class="collection" id="collection" aria-labelledby="collection-title">
     <div class="wrap">
@@ -152,7 +152,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
     </div>
   </section>
 
-  <section class="details" aria-labelledby="details-title">
+  <section class="details" data-dark aria-labelledby="details-title">
     <div class="wrap">
       <h2 id="details-title">{s.details.title}</h2>
       <ul role="list" class="macros">
@@ -261,7 +261,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
   }
   :lang(fa) .title {
     font-size: clamp(3.3rem, 0.8rem + 12vw, 6.2rem);
-    font-weight: 200;
+    font-weight: 300;
     line-height: 1.22;
     letter-spacing: 0;
   }
@@ -445,7 +445,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
     font-weight: 300;
   }
   :lang(fa) .details h2 {
-    font-weight: 200;
+    font-weight: 300;
   }
   .macros {
     display: grid;

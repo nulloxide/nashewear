@@ -202,7 +202,7 @@ const others = hangable(products).filter((other) => other.id !== product.id);
         {images.length > 1 && <p class="count label" data-count aria-hidden="true" />}
       </div>
 
-      <div class="buy">
+      <div class="buy" id="order">
         <form class="pick" data-pick>
           <fieldset>
             <legend class="label">{s.product.colour}</legend>
@@ -299,7 +299,7 @@ const others = hangable(products).filter((other) => other.id !== product.id);
 
   {others.length > 0 && <Rack lang={lang} products={others} title={s.product.rest} id="more" />}
 
-  <dialog class="zoom" data-viewer aria-label={s.product.photos}>
+  <dialog class="zoom" data-viewer data-dark aria-label={s.product.photos}>
     <img data-viewer-img alt="" />
     <p class="label zoom-count" data-viewer-count aria-live="polite"></p>
     <button type="button" class="zoom-btn zoom-close" data-viewer-close aria-label={s.product.close}>
