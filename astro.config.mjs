@@ -7,6 +7,8 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      // The front door only chooses a language, so it is left out of the list of pages.
+      filter: (page) => page !== 'https://nashewear.com/',
       i18n: { defaultLocale: 'fa', locales: { fa: 'fa-IR', en: 'en' } },
     }),
   ],

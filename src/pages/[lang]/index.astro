@@ -6,6 +6,7 @@ import PieceCard from '../../components/PieceCard.astro';
 import OrderPanel from '../../components/OrderPanel.astro';
 import { formatNumber, getProducts, hangable } from '../../lib/catalog';
 import { langs, path, t, type Lang } from '../../i18n/ui';
+import { links } from '../../data/site';
 
 // The embroidered characters, lifted out of the close-up photos.
 import sage from '../../assets/cast/sage.png';
@@ -24,16 +25,25 @@ const find = (id: string) => products.find((product) => product.id === id);
 const link = (id: string) => (find(id) ? path(lang, `products/${id}`) : undefined);
 const meet = (id: string) => (find(id) ? `${s.hero.meet} ${find(id)!.data.name[lang]}` : undefined);
 
-// Three close-up photographs for the story section: [product, which of its photos].
-const macros = (
+// The close-up photograph for each of the three stories: [product, which of its photos].
+// A story whose product is hidden simply shows no photo.
+const stories = (
   [
     ['donkey', 4],
     ['persian-cat', 2],
     ['mushroom-man', 2],
   ] as const
-)
-  .map(([id, index]) => ({ product: find(id), photo: find(id)?.data.images[index] }))
-  .filter((entry) => entry.product && entry.photo);
+).map(([id, index]) => {
+  const product = find(id);
+  const photo = product?.data.images[index];
+  return product && photo ? { product, photo } : undefined;
+});
+
+// The words beside the character in the opening picture, naming the piece it is stitched on.
+const sagePiece = find('mushroom-man');
+const sageCue = sagePiece
+  ? s.hero.cue.replace('{name}', sagePiece.data.name[lang]).replace('{kind}', s.kinds[sagePiece.data.kind])
+  : undefined;
 
 const cover = products[0]?.data.images[0]?.src;
 const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' }) : undefined;
@@ -67,7 +77,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
         }
       </h1>
 
-      <a class="sage cut" href={link('mushroom-man')} aria-label={meet('mushroom-man')}>
+      <a class="sage cut" href={link('mushroom-man')}>
         <span class="float">
           <Picture
             src={sage}
@@ -80,6 +90,7 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
             pictureAttributes={{ style: 'display:contents' }}
           />
         </span>
+        {sageCue && <span class="cue label">{sageCue}</span>}
       </a>
 
       <div class="intro">
@@ -106,6 +117,39 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
 
   {rail.length > 0 && <Rack lang={lang} products={rail} title={s.rack.title} pin />}
 
+  <section class="collection" id="collection" aria-labelledby="collection-title">
+    <div class="wrap">
+      <div class="collection-head">
+        <h2 id="collection-title">{s.collection.title}</h2>
+        {
+          products.length > 0 && (
+            <p class="label count">
+              {formatNumber(products.length, lang)} {s.collection.count}
+            </p>
+          )
+        }
+      </div>
+      {
+        products.length > 0 ? (
+          <ul role="list" class="grid">
+            {products.map((product) => (
+              <li>
+                <PieceCard lang={lang} product={product} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="between">
+            <p>{s.collection.empty}</p>
+            <a class="btn" href={links.instagram} rel="noopener">
+              {s.collection.follow}
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
   <section class="details" aria-labelledby="details-title">
     <div class="wrap">
       <h2 id="details-title">{s.details.title}</h2>
@@ -114,10 +158,10 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
           s.details.items.map((item, i) => (
             <li>
               <figure>
-                {macros[i] && (
-                  <a class="shot" href={path(lang, `products/${macros[i]!.product!.id}`)} tabindex="-1" aria-hidden="true">
+                {stories[i] && (
+                  <a class="shot" href={path(lang, `products/${stories[i]!.product.id}`)} tabindex="-1" aria-hidden="true">
                     <Picture
-                      src={macros[i]!.photo!.src}
+                      src={stories[i]!.photo.src}
                       alt=""
                       formats={['avif']} fallbackFormat="webp"
                       widths={[360, 560, 800, 1000]}
@@ -133,24 +177,6 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
                   <p>{item.text}</p>
                 </figcaption>
               </figure>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="collection" id="collection" aria-labelledby="collection-title">
-    <div class="wrap">
-      <div class="collection-head">
-        <h2 id="collection-title">{s.collection.title}</h2>
-        <p class="label count">{formatNumber(products.length, lang)} {s.collection.count}</p>
-      </div>
-      <ul role="list" class="grid">
-        {
-          products.map((product, i) => (
-            <li>
-              <PieceCard lang={lang} product={product} eager={i < 2} />
             </li>
           ))
         }
@@ -285,6 +311,20 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
     gap: 1rem 1.75rem;
   }
   .more {
+    text-underline-offset: 0.35em;
+  }
+  .sage {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* names the piece the character is stitched on */
+  .cue {
+    display: block;
+    width: fit-content;
+    margin: 0.5rem auto 0;
+    padding-block: 0.3rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.35em;
   }
 
@@ -488,6 +528,14 @@ const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' 
   .count {
     color: var(--ink-soft);
     white-space: nowrap;
+  }
+  .between {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    max-width: 34rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
   }
   .grid {
     display: grid;

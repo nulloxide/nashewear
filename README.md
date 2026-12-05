@@ -9,7 +9,8 @@ can serve.
 
 ## Run it on your computer
 
-You need Node.js 22 or newer.
+You need Node.js 24 (the version in `.nvmrc`, and the one the published site is built with).
+Node 22.23.4 or newer also works.
 
 ```sh
 npm install
@@ -56,7 +57,7 @@ The parts of a product file:
 | `colours` | colours from `src/data/catalog.ts`, such as `navy`, `teal`, `brown`, `cream` |
 | `options` | one entry per fit: a `fit` from `src/data/catalog.ts` (`long`, `boxy`, `polo`, `sweatshirt`, `cardigan`) and its `price` |
 | `cuts` | the cut-outs: each has a `colour` and an `image`. The first one is the picture used on the rail, in the collection and at the top of the product page. Add `worn: true` if it shows a person wearing the piece; those stay off the rail |
-| `images` | the photos: each has a `src`, and may have a `colour` (so choosing that colour brings the photo forward) and an `alt` with `fa` and `en` text describing the photo |
+| `images` | the photos: each has a `src`, and should have a `colour` (choosing that colour then shows this photo) and a `view` saying what it shows: `sheet` (product sheet), `flat` (laid flat), `front` or `back` (worn), `detail` (embroidery close-up), `styled` (with other clothes) or `poster`. The page writes the photo's description from these in both languages; add an `alt` with `fa` and `en` lines only to say something more specific |
 | `detail` | the embroidery close-up |
 | `notes` | optional extra lines for the product page, as `fa` and `en` lists |
 

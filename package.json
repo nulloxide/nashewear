@@ -14,5 +14,8 @@
     "@fontsource-variable/mona-sans": "^5.3.0",
     "@fontsource-variable/vazirmatn": "^5.3.0",
     "astro": "^7.4.14"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }

@@ -7,9 +7,8 @@ import { path, t, type Lang } from '../i18n/ui';
 interface Props {
   lang: Lang;
   product: Product;
-  eager?: boolean;
 }
-const { lang, product, eager = false } = Astro.props;
+const { lang, product } = Astro.props;
 const s = t(lang);
 const { name, colours, kind, detail } = product.data;
 const cut = mainCut(product);
@@ -24,7 +23,7 @@ const cut = mainCut(product);
       widths={[220, 320, 440, 620]}
       sizes="(min-width: 72rem) 21vw, (min-width: 44rem) 30vw, 44vw"
       quality={62}
-      loading={eager ? 'eager' : 'lazy'}
+      loading="lazy"
       pictureAttributes={{ style: 'display:contents' }}
     />
     <span class="loupe" aria-hidden="true">
