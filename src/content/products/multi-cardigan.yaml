@@ -1,0 +1,25 @@
+order: 110
+published: true
+kind: cardigan
+name:
+  fa: کاردیگان Multi
+  en: Multi Cardigan
+blurb:
+  fa: نقش‌های ریز همه‌جا؛ فلفل، رنگین‌کمان، قارچ و ستاره.
+  en: Tiny motifs scattered all over; a chili, a rainbow, mushrooms and stars.
+colours: [brown]
+options:
+  - fit: cardigan
+    price: 7900000
+notes:
+  fa: [جنس بافت سلانیک]
+  en: [Selanik knit]
+cuts:
+  - colour: brown
+    image: ../../assets/products/multi-cardigan/cut-brown.png
+images:
+  - src: ../../assets/products/multi-cardigan/01.jpg
+    colour: brown
+  - src: ../../assets/products/multi-cardigan/02.jpg
+    colour: brown
+detail: ../../assets/products/multi-cardigan/detail.jpg

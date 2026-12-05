@@ -1,0 +1,28 @@
+order: 70
+published: true
+kind: sweatshirt
+name:
+  fa: دورس راه‌راه
+  en: Striped Sweatshirt
+blurb:
+  fa: دورس راه‌راه با یک شخصیت کوچکِ گلدوزی‌شده روی سینه.
+  en: A striped sweatshirt with one small embroidered character on the chest.
+colours: [stripe-light, stripe-dark]
+options:
+  - fit: sweatshirt
+    price: 5900000
+cuts:
+  - colour: stripe-light
+    image: ../../assets/products/striped-sweatshirt/cut-stripe-light.png
+  - colour: stripe-dark
+    image: ../../assets/products/striped-sweatshirt/cut-stripe-dark.png
+images:
+  - src: ../../assets/products/striped-sweatshirt/01.jpg
+    colour: stripe-light
+  - src: ../../assets/products/striped-sweatshirt/02.jpg
+    colour: stripe-dark
+  - src: ../../assets/products/striped-sweatshirt/03.jpg
+    colour: stripe-light
+  - src: ../../assets/products/striped-sweatshirt/04.jpg
+    colour: stripe-light
+detail: ../../assets/products/striped-sweatshirt/detail.jpg

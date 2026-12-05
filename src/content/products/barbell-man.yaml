@@ -1,0 +1,26 @@
+order: 60
+published: true
+kind: tee
+name:
+  fa: Barbell Man
+  en: Barbell Man
+blurb:
+  fa: وزنه‌برداری که روی هالترش خم شده و نفس تازه می‌کند.
+  en: A weightlifter folded over his barbell, catching his breath.
+colours: [teal, brown]
+options:
+  - fit: long
+    price: 4800000
+  - fit: boxy
+    price: 4600000
+cuts:
+  - colour: teal
+    image: ../../assets/products/barbell-man/cut-teal.png
+images:
+  - src: ../../assets/products/barbell-man/01.jpg
+    colour: teal
+  - src: ../../assets/products/barbell-man/02.jpg
+    colour: brown
+  - src: ../../assets/products/barbell-man/03.jpg
+    colour: brown
+detail: ../../assets/products/barbell-man/detail.jpg

@@ -1,0 +1,521 @@
+---
+// The rail: real garments, lifted from the photos, hanging in a row.
+// On a desktop the page's own scrolling slides the rail sideways (and it can be dragged);
+// on a phone it is swiped. The garments swing like hangers when the rail moves or a pointer brushes them.
+import { Picture } from 'astro:assets';
+import { formatPrice, hasPriceRange, lowestPrice, mainCut, type Product } from '../lib/catalog';
+import { path, t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  products: Product[];
+  title: string;
+  /** Hold the section in place on desktop while the page's scrolling moves the rail. */
+  pin?: boolean;
+  id?: string;
+}
+const { lang, products, title, pin = false, id = 'rail' } = Astro.props;
+const s = t(lang);
+---
+
+<section class="rack" data-rack data-pin={pin ? '' : undefined} aria-labelledby={`${id}-title`}>
+  <div class="pin">
+    <div class="wrap head">
+      <h2 id={`${id}-title`}>{title}</h2>
+      <div class="tools">
+        <p class="hint label">{s.rack.hint}</p>
+        <button type="button" class="arrow" data-step="-1" aria-label={s.rack.prev}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" /></svg>
+        </button>
+        <button type="button" class="arrow" data-step="1" aria-label={s.rack.next}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <span class="rail" aria-hidden="true"></span>
+      <div class="view" data-view>
+        <ul class="track" role="list" data-track aria-label={s.rack.label}>
+          {
+            products.map((product, i) => {
+              const cut = mainCut(product);
+              return (
+                <li class="item">
+                  <a class="piece" href={path(lang, `products/${product.id}`)} draggable="false" data-piece={product.id}>
+                    <span class="drop">
+                      <span class="hang" data-hang>
+                        <svg class="hook" viewBox="0 0 24 44" aria-hidden="true">
+                          <path d="M12 44V25c0-6 7.5-6.5 7.5-13A7.5 7.5 0 0 0 12 4.5 7.5 7.5 0 0 0 4.8 10" />
+                        </svg>
+                        <span class="cut">
+                          <Picture
+                            src={cut.image}
+                            alt=""
+                            formats={['avif']} fallbackFormat="webp"
+                            widths={[240, 340, 480, 680]}
+                            sizes="(min-width: 60rem) 24vw, 60vw"
+                            quality={62}
+                            loading={i < 5 ? 'eager' : 'lazy'}
+                            draggable="false"
+                            pictureAttributes={{ style: 'display:contents' }}
+                          />
+                        </span>
+                      </span>
+                    </span>
+                    <span class="tag">
+                      <span class="name">{product.data.name[lang]}</span>
+                      <span class="price">
+                        {hasPriceRange(product) && <span>{s.collection.from} </span>}
+                        {formatPrice(lowestPrice(product), lang)}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <span class="meter" aria-hidden="true"><span data-progress></span></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 60rem) and (min-height: 38rem) and (hover: hover) and (pointer: fine)');
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  // In the held-still mode, this much page scrolling moves the rail by one pixel.
+  const RATIO = 0.75;
+
+  document.querySelectorAll<HTMLElement>('[data-rack]').forEach((rack) => {
+    const view = rack.querySelector<HTMLElement>('[data-view]')!;
+    const track = rack.querySelector<HTMLElement>('[data-track]')!;
+    const meter = rack.querySelector<HTMLElement>('[data-progress]');
+    const hangs = [...rack.querySelectorAll<HTMLElement>('[data-hang]')];
+    const items = [...rack.querySelectorAll<HTMLElement>('.item')];
+    const rtl = getComputedStyle(rack).direction === 'rtl';
+    const sign = rtl ? 1 : -1; // which way the row travels on screen as you move forward
+    const wantsPin = rack.hasAttribute('data-pin');
+
+    // Each garment is a small pendulum: an angle and a speed.
+    const swing = hangs.map((_, i) => ({ a: 0, v: 0, loose: 0.75 + ((i * 37) % 10) / 20 }));
+
+    let pinned = false;
+    let travel = 0; // how far the row can move
+    let top = 0; // where the pinned section starts on the page
+    let shown = 0; // where the row is drawn now (pinned mode)
+    let wanted = 0; // where the page's scrolling says it should be
+    let lastPos = 0;
+    let running = false;
+
+    const position = () => (pinned ? shown : Math.abs(view.scrollLeft));
+
+    function measure() {
+      const pin = wantsPin && desktop.matches && !reduce.matches;
+      if (pin !== pinned) {
+        pinned = pin;
+        rack.dataset.mode = pin ? 'pin' : 'scroll';
+        view.scrollLeft = 0;
+        track.style.transform = '';
+        rack.style.removeProperty('--travel');
+      }
+      if (pinned) {
+        travel = Math.max(0, track.scrollWidth - view.clientWidth);
+        rack.style.setProperty('--travel', `${Math.round(travel * RATIO)}px`);
+        top = rack.getBoundingClientRect().top + window.scrollY;
+        wanted = clamp((window.scrollY - top) / RATIO, 0, travel);
+        shown = wanted;
+      } else {
+        travel = Math.max(0, view.scrollWidth - view.clientWidth);
+      }
+      lastPos = position();
+      draw();
+    }
+
+    function draw() {
+      if (pinned) track.style.transform = `translate3d(${sign * shown}px,0,0)`;
+      if (meter) meter.style.transform = `scaleX(${travel ? clamp(position() / travel, 0, 1) : 0})`;
+    }
+
+    function frame() {
+      let busy = false;
+      if (pinned) {
+        const gap = wanted - shown;
+        if (Math.abs(gap) > 0.1) {
+          shown += gap * 0.16;
+          busy = true;
+        } else {
+          shown = wanted;
+        }
+      }
+      const pos = position();
+      const speed = (pos - lastPos) * sign; // how far the row moved on screen this frame
+      lastPos = pos;
+      draw();
+
+      if (!reduce.matches) {
+        swing.forEach((s, i) => {
+          s.v += clamp(speed, -50, 50) * 0.017 * s.loose; // the hem lags behind the hook
+          s.v += -s.a * 0.045; // pulled back to hanging straight
+          s.v *= 0.93; // air
+          s.a = clamp(s.a + s.v, -11, 11);
+          if (Math.abs(s.a) > 0.02 || Math.abs(s.v) > 0.02) busy = true;
+          else s.a = s.v = 0;
+          hangs[i]!.style.transform = s.a ? `rotate(${s.a.toFixed(2)}deg)` : '';
+        });
+      }
+      running = busy;
+      if (busy) requestAnimationFrame(frame);
+    }
+    const wake = () => {
+      if (!running) {
+        running = true;
+        requestAnimationFrame(frame);
+      }
+    };
+
+    // Moving forward or back, in whichever mode the rail is in.
+    function moveBy(amount: number) {
+      if (pinned) {
+        // never carry the page past either end of the rail
+        const y = window.scrollY;
+        const to = clamp(y + amount * RATIO, Math.min(y, top), Math.max(y, top + travel * RATIO));
+        window.scrollTo({ top: to, behavior: 'instant' });
+      } else view.scrollLeft += rtl ? -amount : amount;
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!pinned) return;
+        wanted = clamp((window.scrollY - top) / RATIO, 0, travel);
+        wake();
+      },
+      { passive: true },
+    );
+    view.addEventListener(
+      'scroll',
+      () => {
+        if (pinned) view.scrollLeft = 0; // a focused link must not nudge the frame
+        else wake();
+      },
+      { passive: true },
+    );
+
+    // A sideways swipe on a trackpad moves the rail too.
+    view.addEventListener(
+      'wheel',
+      (event) => {
+        if (!pinned || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+        event.preventDefault();
+        moveBy(rtl ? -event.deltaX : event.deltaX);
+      },
+      { passive: false },
+    );
+
+    // Dragging with a mouse, with a little momentum on release.
+    let dragging = false;
+    let moved = 0;
+    let lastX = 0;
+    let fling = 0;
+    view.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      dragging = true;
+      moved = 0;
+      fling = 0;
+      lastX = event.clientX;
+    });
+    window.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const dx = event.clientX - lastX;
+      lastX = event.clientX;
+      moved += Math.abs(dx);
+      if (moved > 5) rack.classList.add('is-dragging');
+      fling = fling * 0.6 + dx * 0.4;
+      moveBy(dx * sign);
+      wake();
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      const glide = () => {
+        if (dragging || Math.abs(fling) < 0.4) {
+          rack.classList.remove('is-dragging');
+          return;
+        }
+        moveBy(fling * sign);
+        fling *= 0.94;
+        wake();
+        requestAnimationFrame(glide);
+      };
+      glide();
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    view.addEventListener(
+      'click',
+      (event) => {
+        if (moved > 5) {
+          event.preventDefault();
+          event.stopPropagation();
+          moved = 0;
+        }
+      },
+      true,
+    );
+
+    // A pointer brushing along the rail pushes the garments it passes.
+    track.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || dragging || reduce.matches) return;
+      const hang = (event.target as HTMLElement).closest<HTMLElement>('[data-hang]');
+      const i = hang ? hangs.indexOf(hang) : -1;
+      if (i < 0) return;
+      swing[i]!.v += clamp(event.movementX, -30, 30) * -0.012;
+      wake();
+    });
+
+    // Arrow buttons and keyboard focus.
+    const step = () => (items[1] ? Math.abs(items[1].offsetLeft - items[0]!.offsetLeft) : view.clientWidth * 0.8);
+    rack.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const amount = Number(button.dataset.step) * step();
+        if (pinned) {
+          const y = window.scrollY;
+          const to = clamp(y + amount * RATIO, Math.min(y, top), Math.max(y, top + travel * RATIO));
+          window.scrollTo({ top: to, behavior: 'smooth' });
+        }
+        else view.scrollBy({ left: rtl ? -amount : amount, behavior: 'smooth' });
+      });
+    });
+    track.addEventListener('focusin', (event) => {
+      // only for keyboard focus: pressing a garment with the mouse must not move the rail
+      if (!pinned || !(event.target as HTMLElement).matches(':focus-visible')) return;
+      const item = (event.target as HTMLElement).closest<HTMLElement>('.item');
+      if (!item) return;
+      const centre = item.offsetLeft + item.offsetWidth / 2;
+      const along = rtl ? track.scrollWidth - centre : centre;
+      window.scrollTo({ top: top + clamp(along - view.clientWidth / 2, 0, travel) * RATIO, behavior: 'instant' });
+    });
+
+    desktop.addEventListener('change', measure);
+    reduce.addEventListener('change', measure);
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    measure();
+  });
+</script>
+
+<style>
+  .rack {
+    --w: clamp(12.5rem, 60vw, 17.5rem);
+    --gap: clamp(1.25rem, 0.5rem + 3vw, 3.5rem);
+    --pad: max(var(--gutter), (100vw - var(--wrap)) / 2);
+    position: relative;
+    padding-block: var(--section);
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  .tools {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .hint {
+    margin-inline-end: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+  .arrow:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .arrow svg {
+    width: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [dir='rtl'] .arrow svg {
+    scale: -1 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tools {
+      display: flex;
+    }
+  }
+
+  .stage {
+    position: relative;
+  }
+  /* the rail itself: one thin line the full width of the screen */
+  .rail {
+    position: absolute;
+    inset: 0.55rem 0 auto;
+    height: 1.5px;
+    background: var(--ink);
+    z-index: 1;
+  }
+  .view {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--pad);
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  .view::-webkit-scrollbar {
+    display: none;
+  }
+  .track {
+    display: flex;
+    gap: var(--gap);
+    width: max-content;
+    margin: 0;
+    padding-inline: var(--pad);
+    padding-bottom: 1rem;
+  }
+  .item {
+    flex: none;
+    width: var(--w);
+    scroll-snap-align: center;
+  }
+  .piece {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* every garment gets the same box, so the names line up underneath */
+  .drop {
+    display: block;
+    height: calc(var(--w) * 1.32 + 1.7rem);
+  }
+  .hang {
+    display: block;
+    transform-origin: 50% 0.6rem;
+    will-change: transform;
+  }
+  .hook {
+    position: relative;
+    z-index: 2;
+    width: 1.5rem;
+    height: 2.75rem;
+    margin-inline: auto;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .cut {
+    display: block;
+    margin-top: -1.05rem;
+    transition: translate 0.45s var(--ease);
+  }
+  .cut :global(img) {
+    width: 100%;
+    max-height: calc(var(--w) * 1.32);
+    object-fit: contain;
+    object-position: 50% 0;
+    pointer-events: none;
+  }
+  .tag {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    text-align: center;
+  }
+  .name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-1);
+    line-height: 1.1;
+    background: linear-gradient(currentColor, currentColor) no-repeat 50% 100% / 0 1px;
+    transition: background-size 0.35s var(--ease);
+  }
+  :lang(fa) .name {
+    line-height: 1.5;
+  }
+  .price {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  @media (hover: hover) {
+    .piece:hover .name {
+      background-size: 100% 1px;
+    }
+  }
+  .is-dragging .view {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .is-dragging .piece {
+    pointer-events: none;
+  }
+
+  .meter {
+    display: block;
+    height: 1px;
+    margin-top: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  [dir='rtl'] .meter span {
+    transform-origin: 100% 50%;
+  }
+
+  /* Desktop: the section holds still while the page's scrolling moves the rail. */
+  .rack[data-mode='pin'] {
+    --w: min(24vw, 40vh, 24rem);
+    height: calc(100vh + var(--travel, 0px));
+    padding-block: 0;
+  }
+  .rack[data-mode='pin'] .pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    height: 100vh;
+  }
+  .rack[data-mode='pin'] .view {
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
+</style>

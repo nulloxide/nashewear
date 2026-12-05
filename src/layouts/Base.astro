@@ -1,0 +1,108 @@
+---
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/mona-sans/wght.css';
+import '@fontsource-variable/vazirmatn/wght.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { dirOf, langs, path as sitePath, t, type Lang } from '../i18n/ui';
+import { site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  /** Page title; the brand name is added automatically. */
+  title?: string;
+  description?: string;
+  /** Path without the language, e.g. "products/donkey". Empty for the home page. */
+  route?: string;
+  /** Absolute or root-relative image for link previews. */
+  image?: string;
+  /** The page opens on a dark green section, so the header sits over it in light type. */
+  dark?: boolean;
+  /** Set for pages that have no translated twin (the not-found page). */
+  standalone?: boolean;
+}
+
+const { lang, title, description, route = '', image, dark = false, standalone = false } = Astro.props;
+const s = t(lang);
+const fullTitle = title ? `${title} | ${site.name}` : s.siteTitle;
+const desc = description ?? s.siteDescription;
+const canonical = new URL(sitePath(lang, route), site.url).href;
+const ogImage = image ? new URL(image, site.url).href : undefined;
+---
+
+<!doctype html>
+<html lang={lang} dir={dirOf(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content={dark ? '#1d433e' : '#dcd5c7'} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {
+      !standalone && (
+        <>
+          <link rel="canonical" href={canonical} />
+          {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(sitePath(l, route), site.url).href} />)}
+          <link rel="alternate" hreflang="x-default" href={route ? new URL(sitePath('en', route), site.url).href : `${site.url}/`} />
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    {!standalone && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={lang === 'fa' ? 'fa_IR' : 'en'} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <script is:inline>
+      // Lets the styles know scripting works, so nothing is hidden waiting for it when it does not.
+      document.documentElement.classList.add('js');
+      // Coming back from a piece's page, its picture glides back to where it hangs.
+      window.addEventListener('pagereveal', function (event) {
+        try {
+          if (!event.viewTransition || !window.navigation || !navigation.activation || !navigation.activation.from) return;
+          var match = new URL(navigation.activation.from.url).pathname.match(/\/products\/([^/]+)\//);
+          if (!match) return;
+          var name = 'piece-' + match[1];
+          if (document.querySelector('[data-piece-main="' + match[1] + '"]')) return;
+          var all = document.querySelectorAll('[data-piece="' + match[1] + '"] .cut img');
+          for (var i = 0; i < all.length; i++) {
+            var box = all[i].getBoundingClientRect();
+            if (box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth) {
+              var img = all[i];
+              img.style.viewTransitionName = name;
+              event.viewTransition.finished.then(function () {
+                img.style.viewTransitionName = '';
+              });
+              break;
+            }
+          }
+        } catch (e) {}
+      });
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{s.skip}</a>
+    <Header lang={lang} route={route} dark={dark} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} route={route} />
+
+    <script is:inline>
+      // Remember the language someone picks, so the front door sends them back to it.
+      document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('[data-set-lang]');
+        if (!link) return;
+        try {
+          localStorage.setItem('nashe-lang', link.getAttribute('data-set-lang'));
+        } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

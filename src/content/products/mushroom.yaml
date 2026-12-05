@@ -1,0 +1,20 @@
+order: 120
+published: true
+kind: tee
+name:
+  fa: Mushroom
+  en: Mushroom
+blurb:
+  fa: سه قارچ رنگی، کنار هم.
+  en: Three bright mushrooms, side by side.
+colours: [navy, cream]
+options:
+  - fit: long
+    price: 4200000
+cuts:
+  - colour: navy
+    image: ../../assets/products/mushroom/cut-navy.png
+images:
+  - src: ../../assets/products/mushroom/01.jpg
+    colour: navy
+detail: ../../assets/products/mushroom/detail.jpg

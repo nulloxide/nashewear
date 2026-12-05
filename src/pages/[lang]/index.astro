@@ -1,0 +1,508 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Rack from '../../components/Rack.astro';
+import PieceCard from '../../components/PieceCard.astro';
+import OrderPanel from '../../components/OrderPanel.astro';
+import { formatNumber, getProducts, hangable } from '../../lib/catalog';
+import { langs, path, t, type Lang } from '../../i18n/ui';
+
+// The embroidered characters, lifted out of the close-up photos.
+import sage from '../../assets/cast/sage.png';
+import cat from '../../assets/cast/cat.png';
+import climber from '../../assets/cast/climber.png';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+const products = await getProducts();
+const rail = hangable(products);
+const find = (id: string) => products.find((product) => product.id === id);
+const link = (id: string) => (find(id) ? path(lang, `products/${id}`) : undefined);
+const meet = (id: string) => (find(id) ? `${s.hero.meet} ${find(id)!.data.name[lang]}` : undefined);
+
+// Three close-up photographs for the story section: [product, which of its photos].
+const macros = (
+  [
+    ['donkey', 4],
+    ['persian-cat', 2],
+    ['mushroom-man', 2],
+  ] as const
+)
+  .map(([id, index]) => ({ product: find(id), photo: find(id)?.data.images[index] }))
+  .filter((entry) => entry.product && entry.photo);
+
+const cover = products[0]?.data.images[0]?.src;
+const preview = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' }) : undefined;
+---
+
+<Base lang={lang} image={preview?.src} dark>
+  <section class="hero" data-hero>
+    <div class="wrap hero-in">
+      <h1 class="title">
+        {
+          s.hero.lines.map((line, i) => (
+            <span class="row" style={`--i:${i}`}>
+              <span class="ln">
+                <span>{line}</span>
+              </span>
+              {i === 0 && (
+                <span class="climber cut" aria-hidden="true">
+                  <Picture
+                    src={climber}
+                    alt=""
+                    formats={['avif']} fallbackFormat="webp"
+                    widths={[120, 200, 320]}
+                    sizes="12vw"
+                    quality={60}
+                    pictureAttributes={{ style: 'display:contents' }}
+                  />
+                </span>
+              )}
+            </span>
+          ))
+        }
+      </h1>
+
+      <a class="sage cut" href={link('mushroom-man')} aria-label={meet('mushroom-man')}>
+        <span class="float">
+          <Picture
+            src={sage}
+            alt=""
+            formats={['avif']} fallbackFormat="webp"
+            widths={[360, 560, 800]}
+            sizes="(min-width: 60rem) 34vw, 72vw"
+            quality={62}
+            fetchpriority="high"
+            pictureAttributes={{ style: 'display:contents' }}
+          />
+        </span>
+      </a>
+
+      <div class="intro">
+        <p class="sub">{s.hero.sub}</p>
+        <div class="cta">
+          <a class="btn btn--paper" href="#collection">{s.hero.cta}</a>
+          <a class="more label" href="#order">{s.hero.second}</a>
+        </div>
+      </div>
+    </div>
+
+    <a class="cat cut" href={link('persian-cat')} aria-label={meet('persian-cat')}>
+      <Picture
+        src={cat}
+        alt=""
+        formats={['avif']} fallbackFormat="webp"
+        widths={[220, 340, 520]}
+        sizes="(min-width: 60rem) 17vw, 34vw"
+        quality={62}
+        pictureAttributes={{ style: 'display:contents' }}
+      />
+    </a>
+  </section>
+
+  {rail.length > 0 && <Rack lang={lang} products={rail} title={s.rack.title} pin />}
+
+  <section class="details" aria-labelledby="details-title">
+    <div class="wrap">
+      <h2 id="details-title">{s.details.title}</h2>
+      <ul role="list" class="macros">
+        {
+          s.details.items.map((item, i) => (
+            <li>
+              <figure>
+                {macros[i] && (
+                  <a class="shot" href={path(lang, `products/${macros[i]!.product!.id}`)} tabindex="-1" aria-hidden="true">
+                    <Picture
+                      src={macros[i]!.photo!.src}
+                      alt=""
+                      formats={['avif']} fallbackFormat="webp"
+                      widths={[360, 560, 800, 1000]}
+                      sizes="(min-width: 60rem) 30vw, 90vw"
+                      quality={62}
+                      loading="lazy"
+                      pictureAttributes={{ style: 'display:contents' }}
+                    />
+                  </a>
+                )}
+                <figcaption>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="collection" id="collection" aria-labelledby="collection-title">
+    <div class="wrap">
+      <div class="collection-head">
+        <h2 id="collection-title">{s.collection.title}</h2>
+        <p class="label count">{formatNumber(products.length, lang)} {s.collection.count}</p>
+      </div>
+      <ul role="list" class="grid">
+        {
+          products.map((product, i) => (
+            <li>
+              <PieceCard lang={lang} product={product} eager={i < 2} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <OrderPanel lang={lang} />
+</Base>
+
+<script>
+  // The characters in the opening section lean a little toward the pointer.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  if (hero && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let running = false;
+    const frame = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      hero.style.setProperty('--px', x.toFixed(3));
+      hero.style.setProperty('--py', y.toFixed(3));
+      running = Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002;
+      if (running) requestAnimationFrame(frame);
+    };
+    hero.addEventListener('pointermove', (event) => {
+      if (calm.matches) return;
+      const box = hero.getBoundingClientRect();
+      tx = (event.clientX - box.left) / box.width - 0.5;
+      ty = (event.clientY - box.top) / box.height - 0.5;
+      if (!running) {
+        running = true;
+        requestAnimationFrame(frame);
+      }
+    });
+  }
+
+  // Clicking a piece hands its picture to the next page, so it glides into place there.
+  document.addEventListener('click', (event) => {
+    const piece = (event.target as HTMLElement).closest<HTMLElement>('[data-piece]');
+    const img = piece?.querySelector<HTMLElement>('.cut img');
+    if (piece && img) img.style.viewTransitionName = `piece-${piece.dataset.piece}`;
+  });
+</script>
+
+<style>
+  /* ---------- opening: bottle green, the tagline, and the characters ---------- */
+  .hero {
+    --px: 0;
+    --py: 0;
+    position: relative;
+    z-index: 3;
+    display: grid;
+    min-height: min(100svh, 62rem);
+    padding-block: clamp(6rem, 4.6rem + 4vw, 8.5rem) clamp(7.5rem, 30vw, 9.5rem);
+    background:
+      var(--grain),
+      radial-gradient(120% 90% at 78% 30%, #245049 0%, var(--green) 55%, var(--green-deep) 100%);
+    color: var(--paper);
+  }
+  .hero-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 1.5rem;
+  }
+  .title,
+  .intro {
+    position: relative;
+    z-index: 2;
+  }
+  .title {
+    font-size: clamp(3.6rem, 0.8rem + 12.4vw, 6.5rem);
+    font-weight: 300;
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+  }
+  :lang(fa) .title {
+    font-size: clamp(3.3rem, 0.8rem + 12vw, 6.2rem);
+    font-weight: 200;
+    line-height: 1.22;
+    letter-spacing: 0;
+  }
+  .row {
+    position: relative;
+    display: block;
+    width: fit-content;
+  }
+  /* each line rises out of its own mask */
+  .ln {
+    display: block;
+    overflow: clip;
+    padding-block: 0.08em 0.2em;
+    margin-block: -0.08em -0.2em;
+  }
+  .ln > span {
+    display: block;
+  }
+  .climber {
+    position: absolute;
+    inset-inline-start: calc(100% - 0.06em);
+    top: -0.06em;
+    width: 0.5em;
+    rotate: 7deg;
+  }
+  [dir='rtl'] .climber {
+    top: 0.16em;
+    width: 0.44em;
+    rotate: -7deg;
+    scale: -1 1;
+  }
+  .intro {
+    display: grid;
+    gap: 1.4rem;
+    max-width: 30rem;
+  }
+  .sub {
+    font-size: var(--step-1);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  :lang(fa) .sub {
+    line-height: 1.8;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .more {
+    text-underline-offset: 0.35em;
+  }
+
+  /* Phone: the sage flies between the headline and the intro, a little off the edge. */
+  .sage {
+    position: relative;
+    z-index: 1;
+    display: block;
+    justify-self: end;
+    width: min(84%, 23rem);
+    margin-block: -0.5rem;
+    margin-inline-end: calc(var(--gutter) * -0.6);
+    translate: calc(var(--px) * -26px) calc(var(--py) * -20px);
+  }
+  .float {
+    display: block;
+  }
+  /* The cat sits on the bottom edge of the section, half into the next one. */
+  .cat {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    inset-inline-end: 7%;
+    bottom: -2.4rem;
+    width: clamp(7.5rem, 31vw, 10rem);
+    translate: calc(var(--px) * 14px) 0;
+  }
+
+  @media (min-width: 60rem) {
+    .hero {
+      padding-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+    }
+    .title {
+      font-size: clamp(6.5rem, min(0.9rem + 10.4vw, 19.5svh), 11.5rem);
+    }
+    :lang(fa) .title {
+      font-size: clamp(6.2rem, min(0.9rem + 10.4vw, 21svh), 11.5rem);
+    }
+    .sage {
+      position: absolute;
+      inset-inline-end: clamp(0.5rem, 3vw, 5rem);
+      top: 17%;
+      width: clamp(19rem, min(33vw, 60svh), 35rem);
+      margin: 0;
+    }
+    .cat {
+      inset-inline-end: 29%;
+      bottom: -4.6vw;
+      width: clamp(10rem, 15vw, 16rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .js .ln > span {
+      animation: rise 1s var(--ease) both;
+      animation-delay: calc(var(--i) * 110ms + 80ms);
+    }
+    .js :is(.sage, .cat, .climber) {
+      animation: arrive 1.1s var(--ease) both;
+    }
+    .js .sage {
+      animation-delay: 0.45s;
+    }
+    .js .cat {
+      animation-delay: 0.6s;
+    }
+    .js .climber {
+      animation-delay: 0.75s;
+    }
+    .js .intro {
+      animation: fade 0.9s var(--ease) 0.5s both;
+    }
+    /* the sage's carpet never quite stops flying */
+    .float {
+      animation: hover 7s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(108%);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hover {
+    from {
+      translate: 0 -0.6rem;
+      rotate: -1.6deg;
+    }
+    to {
+      translate: 0 0.7rem;
+      rotate: 1.4deg;
+    }
+  }
+
+  /* ---------- the close-up story, on espresso ---------- */
+  .details {
+    padding-block: var(--section);
+    background:
+      var(--grain),
+      var(--espresso);
+    color: var(--paper);
+  }
+  .details h2 {
+    max-width: 11ch;
+    font-size: var(--step-4);
+    font-weight: 300;
+  }
+  :lang(fa) .details h2 {
+    font-weight: 200;
+  }
+  .macros {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 4rem) clamp(1.25rem, 3vw, 3rem);
+    margin: clamp(2.5rem, 2rem + 4vw, 6rem) 0 0;
+  }
+  .shot {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #1c1310;
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 24rem;
+    margin-top: 1.1rem;
+  }
+  figcaption h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-2);
+    line-height: 1.05;
+  }
+  :lang(fa) figcaption h3 {
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  figcaption p {
+    opacity: 0.8;
+  }
+  @media (min-width: 60rem) {
+    .macros {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .macros li:nth-child(2) {
+      margin-top: clamp(3rem, 8vw, 9rem);
+    }
+    .macros li:nth-child(3) {
+      margin-top: clamp(1.5rem, 4vw, 4.5rem);
+    }
+  }
+  /* the photos ease out of a slight zoom as they come into view */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .shot :global(img) {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes settle {
+    from {
+      scale: 1.22;
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  /* ---------- the whole collection ---------- */
+  .collection {
+    padding-block: var(--section);
+  }
+  .collection-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+  .collection h2 {
+    font-size: var(--step-3);
+  }
+  .count {
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 1.5rem + 3vw, 4.5rem) clamp(0.9rem, 0.4rem + 2vw, 2.5rem);
+    margin: 0;
+  }
+  @media (min-width: 44rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 72rem) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

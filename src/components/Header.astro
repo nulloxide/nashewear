@@ -1,0 +1,111 @@
+---
+import { languages, otherLang, path, t, type Lang } from '../i18n/ui';
+import { site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  route: string;
+  dark?: boolean;
+}
+const { lang, route, dark = false } = Astro.props;
+const s = t(lang);
+const other = otherLang(lang);
+---
+
+<header class:list={['head', { dark }]}>
+  <div class="wrap bar">
+    <a class="mark" href={path(lang)} lang="en" aria-label={site.name}>NASHÉ</a>
+    <nav aria-label={s.nav.main}>
+      <ul role="list" class="label">
+        <li><a href={`${path(lang)}#collection`}>{s.nav.collection}</a></li>
+        <li class="wide"><a href={path(lang, 'size-guide')}>{s.nav.sizes}</a></li>
+        <li><a href={`${path(lang)}#order`}>{s.nav.order}</a></li>
+        <li>
+          <a class="lang" href={path(other, route)} lang={other} hreflang={other} data-set-lang={other}>
+            {languages[other]}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .head {
+    position: relative;
+    z-index: 20;
+    padding-block: clamp(1rem, 0.7rem + 1vw, 1.6rem);
+  }
+  /* Over the green opening section the header floats in light type. */
+  .dark {
+    position: absolute;
+    inset: 0 0 auto;
+    color: var(--paper);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .mark {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.9rem);
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    direction: ltr;
+  }
+  ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 0.4rem + 2vw, 2.4rem);
+    margin: 0;
+  }
+  a:not(.mark) {
+    padding-block: 0.4rem;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+    transition: background-size 0.35s var(--ease);
+  }
+  [dir='rtl'] a:not(.mark) {
+    background-position: 100% 100%;
+  }
+  a:not(.mark):hover {
+    background-size: 100% 1px;
+  }
+  .lang {
+    padding: 0.4rem 0.9rem !important;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: none !important;
+    font-family: var(--font-text);
+    font-weight: 500;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+  .lang:hover {
+    background: currentColor !important;
+  }
+  .lang:hover {
+    color: var(--stone);
+  }
+  .dark .lang:hover {
+    background: var(--paper) !important;
+    color: var(--green);
+  }
+  .head:not(.dark) .lang:hover {
+    background: var(--ink) !important;
+    color: var(--paper);
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 44rem) {
+    .wide {
+      display: block;
+    }
+  }
+</style>

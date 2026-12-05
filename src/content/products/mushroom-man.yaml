@@ -1,0 +1,27 @@
+order: 10
+published: true
+kind: tee
+name:
+  fa: Mushroom Man
+  en: Mushroom Man
+blurb:
+  fa: پیرِ قارچیِ ریش‌سفید، در حال مراقبه روی قالیچه؛ سیاره‌ها هم دورش می‌چرخند.
+  en: A bearded mushroom sage meditating on a Persian rug while the planets go round.
+colours: [teal, brown]
+options:
+  - fit: long
+    price: 5300000
+  - fit: boxy
+    price: 5100000
+cuts:
+  - colour: brown
+    image: ../../assets/products/mushroom-man/cut-brown.png
+  - colour: teal
+    image: ../../assets/products/mushroom-man/cut-teal.png
+images:
+  - src: ../../assets/products/mushroom-man/01.jpg
+    colour: teal
+  - src: ../../assets/products/mushroom-man/02.jpg
+    colour: brown
+  - src: ../../assets/products/mushroom-man/03.jpg
+detail: ../../assets/products/mushroom-man/detail.jpg

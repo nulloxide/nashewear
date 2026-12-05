@@ -1,0 +1,24 @@
+order: 100
+published: true
+kind: tee
+name:
+  fa: Noir
+  en: Noir
+blurb:
+  fa: سه چهره، سه رنگ.
+  en: Three faces, three colours.
+colours: [navy, sky, light-grey]
+options:
+  - fit: long
+    price: 4200000
+cuts:
+  - colour: sky
+    image: ../../assets/products/noir/cut-sky.png
+images:
+  - src: ../../assets/products/noir/01.jpg
+    colour: sky
+  - src: ../../assets/products/noir/02.jpg
+    colour: navy
+  - src: ../../assets/products/noir/03.jpg
+    colour: navy
+detail: ../../assets/products/noir/detail.jpg

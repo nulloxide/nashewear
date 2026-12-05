@@ -1,0 +1,26 @@
+order: 90
+published: true
+kind: polo
+name:
+  fa: Fold
+  en: Fold
+blurb:
+  fa: آدمی که وسط نرمش از کمر تا شده.
+  en: Someone mid-stretch, folded neatly in half.
+colours: [teal, brown]
+options:
+  - fit: polo
+    price: 4600000
+  - fit: boxy
+    price: 4600000
+cuts:
+  - colour: brown
+    image: ../../assets/products/fold/cut-brown.png
+  - colour: teal
+    image: ../../assets/products/fold/cut-teal.png
+images:
+  - src: ../../assets/products/fold/01.jpg
+    colour: teal
+  - src: ../../assets/products/fold/02.jpg
+    colour: brown
+detail: ../../assets/products/fold/detail.jpg

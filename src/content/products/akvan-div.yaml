@@ -1,0 +1,22 @@
+order: 30
+published: true
+kind: tee
+name:
+  fa: اکوانِ دیو
+  en: Akvan-e Div
+blurb:
+  fa: اکوانِ دیو، همان دیوِ شاهنامه، با دست‌های بالا.
+  en: Akvan the Div, the demon from the Shahnameh, arms in the air.
+colours: [navy, cream]
+options:
+  - fit: long
+    price: 4200000
+cuts:
+  - colour: cream
+    image: ../../assets/products/akvan-div/cut-cream.png
+images:
+  - src: ../../assets/products/akvan-div/01.jpg
+    colour: cream
+  - src: ../../assets/products/akvan-div/02.jpg
+    colour: navy
+detail: ../../assets/products/akvan-div/detail.jpg

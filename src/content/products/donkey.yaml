@@ -1,0 +1,31 @@
+order: 40
+published: true
+kind: tee
+name:
+  fa: Donkey
+  en: Donkey
+blurb:
+  fa: الاغی با کلاه بافتنی و عینک آفتابی، با زبانِ بیرون.
+  en: A donkey in a beanie and sunglasses, tongue out.
+colours: [teal, brown]
+options:
+  - fit: long
+    price: 4900000
+  - fit: boxy
+    price: 4700000
+cuts:
+  - colour: brown
+    image: ../../assets/products/donkey/cut-brown.png
+images:
+  - src: ../../assets/products/donkey/01.jpg
+    colour: brown
+  - src: ../../assets/products/donkey/02.jpg
+    colour: brown
+  - src: ../../assets/products/donkey/03.jpg
+  - src: ../../assets/products/donkey/04.jpg
+    colour: brown
+  - src: ../../assets/products/donkey/05.jpg
+    colour: brown
+  - src: ../../assets/products/donkey/06.jpg
+    colour: teal
+detail: ../../assets/products/donkey/detail.jpg

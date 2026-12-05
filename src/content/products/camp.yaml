@@ -1,0 +1,27 @@
+order: 80
+published: true
+kind: tee
+name:
+  fa: Camp
+  en: Camp
+blurb:
+  fa: آتش، چادر و کوله؛ همه‌چیزِ یک آخر هفته.
+  en: A campfire, a tent and a backpack. The whole weekend, sorted.
+colours: [navy, sky]
+options:
+  - fit: long
+    price: 4200000
+  - fit: boxy
+    price: 3800000
+cuts:
+  - colour: navy
+    image: ../../assets/products/camp/worn-navy.png
+    worn: true
+images:
+  - src: ../../assets/products/camp/01.jpg
+    colour: navy
+  - src: ../../assets/products/camp/02.jpg
+    colour: navy
+  - src: ../../assets/products/camp/03.jpg
+    colour: navy
+detail: ../../assets/products/camp/detail.jpg

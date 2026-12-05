@@ -1,0 +1,94 @@
+---
+// The front door. It sends people to the language they last chose, or the first language
+// their browser asks for that we have; with scripts off it simply offers both.
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/vazirmatn/wght.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#1d433e" />
+    <title>Nashé</title>
+    <meta name="description" content="Embroidered tees and sweatshirts. تی‌شرت و دورس گلدوزی‌شده." />
+    <link rel="canonical" href={`${site.url}/`} />
+    <link rel="alternate" hreflang="fa" href={`${site.url}/fa/`} />
+    <link rel="alternate" hreflang="en" href={`${site.url}/en/`} />
+    <link rel="alternate" hreflang="x-default" href={`${site.url}/`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        var lang;
+        try {
+          lang = localStorage.getItem('nashe-lang');
+        } catch (e) {}
+        if (lang !== 'fa' && lang !== 'en') {
+          // The first language in the browser's own order that the site has.
+          var wanted = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          lang = 'en';
+          for (var i = 0; i < wanted.length; i++) {
+            var code = String(wanted[i]).toLowerCase().split('-')[0];
+            if (code === 'fa' || code === 'en') {
+              lang = code;
+              break;
+            }
+          }
+        }
+        location.replace('/' + lang + '/');
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="door">
+      <h1 lang="en">NASHÉ</h1>
+      <p>
+        <a class="btn btn--paper" href="/fa/" lang="fa" hreflang="fa" data-set-lang="fa">فارسی</a>
+        <a class="btn btn--line" href="/en/" hreflang="en" data-set-lang="en">English</a>
+      </p>
+    </main>
+    <script is:inline>
+      document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('[data-set-lang]');
+        if (!link) return;
+        try {
+          localStorage.setItem('nashe-lang', link.getAttribute('data-set-lang'));
+        } catch (e) {}
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    background:
+      var(--grain),
+      var(--green);
+    color: var(--paper);
+  }
+  .door {
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2rem;
+  }
+  h1 {
+    font-size: clamp(3.5rem, 17vw, 9rem);
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    margin-inline-end: -0.14em;
+  }
+  p {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .btn {
+    font-family: var(--font-text);
+    font-size: 1rem;
+  }
+</style>

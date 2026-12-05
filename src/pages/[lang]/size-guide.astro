@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+import { fits } from '../../data/catalog';
+import { formatNumber } from '../../lib/catalog';
+import { links } from '../../data/site';
+import { langs, t, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+const cm = (value?: number) => (value ? formatNumber(value, lang) : '–');
+---
+
+<Base lang={lang} title={s.sizes.title} description={s.sizes.intro} route="size-guide">
+  <div class="wrap page">
+    <header class="top">
+      <h1>{s.sizes.title}</h1>
+      <p class="intro">{s.sizes.intro}</p>
+    </header>
+
+    <div class="fits">
+      {
+        Object.values(fits).map((fit) => (
+          <section class="fit">
+            <h2>{fit[lang]}</h2>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr class="label">
+                    <th scope="col">{s.product.size}</th>
+                    <th scope="col">{s.product.suits}</th>
+                    <th scope="col">
+                      {s.product.chest} <span class="unit">({s.product.cm})</span>
+                    </th>
+                    <th scope="col">
+                      {s.product.length} <span class="unit">({s.product.cm})</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fit.sizes.map((size) => (
+                    <tr>
+                      <th scope="row">{size[lang]}</th>
+                      <td>{size.suits ?? '–'}</td>
+                      <td>{cm(size.chest)}</td>
+                      <td>{cm(size.length)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <p class="ask">
+      <a class="btn" href={links.whatsapp(s.order.generalMessage)} rel="noopener">{s.order.whatsapp}</a>
+      <a class="btn btn--line" href={links.instagramDm} rel="noopener">{s.order.instagram}</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(2rem, 1rem + 5vw, 5rem) var(--section);
+  }
+  .top {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 300;
+  }
+  :lang(fa) h1 {
+    font-weight: 200;
+  }
+  .intro {
+    max-width: 34rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  :lang(fa) .intro {
+    line-height: 1.85;
+  }
+  .fits {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+    margin-top: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .fit {
+    display: grid;
+    gap: 1rem;
+    border-top: 1px solid var(--ink);
+    padding-top: 1rem;
+  }
+  .fit h2 {
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+  :lang(fa) .fit h2 {
+    font-weight: 300;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    text-align: start;
+    font-weight: 400;
+    width: 25%;
+  }
+  [dir='rtl'] :is(th, td) {
+    padding: 0.8rem 0 0.8rem 1rem;
+  }
+  thead th {
+    color: var(--ink-soft);
+    font-weight: 500;
+    vertical-align: bottom;
+  }
+  .unit {
+    white-space: nowrap;
+  }
+  tbody th {
+    font-weight: 500;
+  }
+  .ask {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  @media (min-width: 60rem) {
+    .fit {
+      grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+</style>

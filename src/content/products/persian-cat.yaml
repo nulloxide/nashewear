@@ -1,0 +1,30 @@
+order: 20
+published: true
+kind: tee
+name:
+  fa: Persian Cat
+  en: Persian Cat
+blurb:
+  fa: گربهٔ سیاه روی قالیچه، با خورشیدی پشت سرش.
+  en: A black cat on a Persian rug, with the sun for a halo.
+colours: [teal, brown]
+options:
+  - fit: long
+    price: 5300000
+  - fit: boxy
+    price: 5100000
+cuts:
+  - colour: teal
+    image: ../../assets/products/persian-cat/cut-teal.png
+  - colour: brown
+    image: ../../assets/products/persian-cat/cut-brown.png
+images:
+  - src: ../../assets/products/persian-cat/01.jpg
+    colour: teal
+  - src: ../../assets/products/persian-cat/02.jpg
+    colour: brown
+  - src: ../../assets/products/persian-cat/03.jpg
+    colour: teal
+  - src: ../../assets/products/persian-cat/04.jpg
+    colour: brown
+detail: ../../assets/products/persian-cat/detail.jpg

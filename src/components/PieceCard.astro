@@ -1,0 +1,173 @@
+---
+// One piece in the collection: the garment on its own, with the embroidery up close on hover.
+import { Picture } from 'astro:assets';
+import { colourOf, formatPrice, hasPriceRange, lowestPrice, mainCut, type Product } from '../lib/catalog';
+import { path, t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  product: Product;
+  eager?: boolean;
+}
+const { lang, product, eager = false } = Astro.props;
+const s = t(lang);
+const { name, colours, kind, detail } = product.data;
+const cut = mainCut(product);
+---
+
+<a class="card" href={path(lang, `products/${product.id}`)} data-piece={product.id}>
+  <span class:list={['frame', 'cut', { worn: cut.worn }]}>
+    <Picture
+      src={cut.image}
+      alt=""
+      formats={['avif']} fallbackFormat="webp"
+      widths={[220, 320, 440, 620]}
+      sizes="(min-width: 72rem) 21vw, (min-width: 44rem) 30vw, 44vw"
+      quality={62}
+      loading={eager ? 'eager' : 'lazy'}
+      pictureAttributes={{ style: 'display:contents' }}
+    />
+    <span class="loupe" aria-hidden="true">
+      <Picture
+        src={detail}
+        alt=""
+        width={200}
+        height={200}
+        densities={[1, 2]}
+        formats={['avif']} fallbackFormat="webp"
+        quality={58}
+        loading="lazy"
+        pictureAttributes={{ style: 'display:contents' }}
+      />
+    </span>
+  </span>
+  <span class="meta">
+    <span class="name">{name[lang]}</span>
+    <span class="price">
+      {hasPriceRange(product) && <span>{s.collection.from} </span>}
+      {formatPrice(lowestPrice(product), lang)}
+    </span>
+    <span class="kind">{s.kinds[kind]}</span>
+    <span class="dots">
+      {
+        colours.map((key) => {
+          const c = colourOf(key);
+          return (
+            <span class="dot" style={`--c:${c.hex};--c2:${c.hex2 ?? c.hex}`} title={c[lang]}>
+              <span class="visually-hidden">{c[lang]}</span>
+            </span>
+          );
+        })
+      }
+    </span>
+  </span>
+</a>
+
+<style>
+  .card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 6;
+  }
+  .frame > :global(img) {
+    position: absolute;
+    inset: 6% 5%;
+    width: 90%;
+    height: 88%;
+    object-fit: contain;
+    transition:
+      scale 0.6s var(--ease),
+      rotate 0.6s var(--ease);
+  }
+  .worn > :global(img) {
+    inset: 3% 5% 0;
+    height: 97%;
+    object-position: 50% 100%;
+  }
+  /* the embroidery, up close */
+  .loupe {
+    position: absolute;
+    inset-inline-end: 4%;
+    bottom: 5%;
+    width: clamp(4.5rem, 36%, 8rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px var(--stone),
+      0 0.8rem 1.4rem rgb(35 26 22 / 0.25);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.35s var(--ease),
+      scale 0.45s var(--ease);
+  }
+  .loupe :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: none;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 0.75rem;
+    align-items: baseline;
+    padding-top: 0.75rem;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  :lang(fa) .name {
+    line-height: 1.5;
+  }
+  .price {
+    font-size: var(--step--1);
+    white-space: nowrap;
+  }
+  .kind {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .dots {
+    display: flex;
+    gap: 0.3rem;
+    justify-self: end;
+    align-self: center;
+  }
+  .dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--c) 50%, var(--c2) 50%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  @media (max-width: 30rem) {
+    .meta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dots {
+      justify-self: start;
+      margin-top: 0.3rem;
+    }
+  }
+  @media (hover: hover) {
+    .card:hover .frame > :global(img) {
+      scale: 1.04;
+      rotate: -2deg;
+    }
+    .card:hover .loupe {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+</style>
