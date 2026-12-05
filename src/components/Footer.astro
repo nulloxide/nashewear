@@ -11,21 +11,33 @@ const s = t(lang);
 const other = otherLang(lang);
 ---
 
-<footer class="foot">
+<footer class="foot" data-dark>
   <div class="wrap top">
     <p class="tagline italic">{s.footer.tagline}</p>
-    <ul role="list" class="links label">
-      <li><a href={links.instagram} rel="noopener">Instagram</a></li>
-      <li><a href={links.telegram} rel="noopener">Telegram</a></li>
-      <li><a href={links.whatsapp(s.order.generalMessage)} rel="noopener">WhatsApp</a></li>
-      <li><a href={path(lang, 'size-guide')}>{s.nav.sizes}</a></li>
-      <li>
-        <a href={path(other, route)} lang={other} hreflang={other} data-set-lang={other}>{s.footer.language}</a>
-      </li>
-    </ul>
+    <nav class="cols" aria-label={s.footer.nav}>
+      <div class="col">
+        <p class="label">{s.footer.browse}</p>
+        <ul role="list">
+          <li><a href={`${path(lang)}#collection`}>{s.collection.title}</a></li>
+          <li><a href={path(lang, 'size-guide')}>{s.nav.sizes}</a></li>
+          <li><a href={`${path(lang)}#order`}>{s.order.title}</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <p class="label">{s.footer.contact}</p>
+        <ul role="list">
+          <li><a href={links.whatsapp(s.order.generalMessage)} rel="noopener">{s.footer.whatsapp}</a></li>
+          <li><a href={links.instagram} rel="noopener">{s.footer.instagram}</a></li>
+          <li><a href={links.telegram} rel="noopener">{s.order.telegram}</a></li>
+        </ul>
+      </div>
+    </nav>
   </div>
   <p class="word" lang="en" aria-hidden="true">NASHÉ</p>
-  <p class="wrap legal label">© {new Date().getFullYear()} {site.name}</p>
+  <div class="wrap legal">
+    <p class="label" dir="ltr">© {new Date().getFullYear()} {site.name}</p>
+    <a href={path(other, route)} lang={other} hreflang={other} data-set-lang={other}>{s.footer.language}</a>
+  </div>
 </footer>
 
 <style>
@@ -38,12 +50,15 @@ const other = otherLang(lang);
     color: var(--paper);
     overflow: clip;
   }
+  /* The links sit above the big wordmark, whose letters reach up past their own line. */
+  .top,
+  .legal {
+    position: relative;
+    z-index: 1;
+  }
   .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1.5rem 3rem;
+    display: grid;
+    gap: 2.5rem;
   }
   .tagline {
     font-size: var(--step-2);
@@ -51,24 +66,40 @@ const other = otherLang(lang);
   }
   :lang(fa) .tagline {
     font-family: var(--font-display);
-    font-weight: 250;
+    font-weight: 300;
     line-height: 1.5;
   }
-  .links {
+  .cols {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem clamp(1.25rem, 3vw, 2.5rem);
+    gap: 2rem clamp(2.5rem, 7vw, 6.5rem);
+  }
+  .col {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+  }
+  .col .label {
+    color: color-mix(in srgb, var(--paper) 62%, transparent);
+  }
+  .col ul {
+    display: grid;
+    gap: 0.15rem;
     margin: 0;
   }
-  .links a {
-    text-decoration: none;
-    opacity: 0.85;
-  }
-  .links a:hover {
-    opacity: 1;
+  a {
+    display: inline-block;
+    padding-block: 0.3rem;
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.32em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    transition: text-decoration-color 0.25s var(--ease);
   }
-  /* The wordmark runs the full width and sinks slightly below the fold of the page. */
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+  /* The wordmark runs the full width. It is only a picture of the name, so it never takes a click. */
   .word {
     margin-top: clamp(2rem, 1rem + 5vw, 5rem);
     font-family: var(--font-display);
@@ -81,15 +112,25 @@ const other = otherLang(lang);
     direction: ltr;
     color: color-mix(in srgb, var(--paper) 92%, transparent);
     translate: 0.03em 0;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
   .legal {
-    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
     padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1.5rem;
-    opacity: 0.7;
-    direction: ltr;
-    text-align: start;
   }
-  [dir='rtl'] .legal {
-    text-align: end;
+  .legal .label {
+    color: color-mix(in srgb, var(--paper) 70%, transparent);
+  }
+  @media (min-width: 52rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 3rem;
+    }
   }
 </style>
