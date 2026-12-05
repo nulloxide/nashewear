@@ -20,7 +20,9 @@ cuts:
     image: ../../assets/products/fold/cut-teal.png
 images:
   - src: ../../assets/products/fold/01.jpg
+    view: sheet
     colour: teal
   - src: ../../assets/products/fold/02.jpg
+    view: sheet
     colour: brown
 detail: ../../assets/products/fold/detail.jpg

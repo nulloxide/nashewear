@@ -20,8 +20,11 @@ cuts:
     image: ../../assets/products/mushroom-man/cut-teal.png
 images:
   - src: ../../assets/products/mushroom-man/01.jpg
+    view: sheet
     colour: teal
   - src: ../../assets/products/mushroom-man/02.jpg
+    view: sheet
     colour: brown
   - src: ../../assets/products/mushroom-man/03.jpg
+    view: detail
 detail: ../../assets/products/mushroom-man/detail.jpg

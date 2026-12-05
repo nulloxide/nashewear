@@ -18,9 +18,12 @@ cuts:
     image: ../../assets/products/barbell-man/cut-teal.png
 images:
   - src: ../../assets/products/barbell-man/01.jpg
+    view: sheet
     colour: teal
   - src: ../../assets/products/barbell-man/02.jpg
+    view: front
     colour: brown
   - src: ../../assets/products/barbell-man/03.jpg
+    view: front
     colour: brown
 detail: ../../assets/products/barbell-man/detail.jpg

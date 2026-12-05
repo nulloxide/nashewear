@@ -17,8 +17,11 @@ cuts:
     worn: true
 images:
   - src: ../../assets/products/tennis/01.jpg
+    view: back
     colour: navy
   - src: ../../assets/products/tennis/02.jpg
+    view: back
     colour: navy
   - src: ../../assets/products/tennis/03.jpg
+    view: back
 detail: ../../assets/products/tennis/detail.jpg

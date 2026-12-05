@@ -29,7 +29,16 @@ const products = defineCollection({
       cuts: z.array(z.object({ colour: z.string(), image: image(), worn: z.boolean().default(false) })).min(1),
       /** Photos for the product page. `colour` says which colour the photo shows. */
       images: z
-        .array(z.object({ src: image(), colour: z.string().optional(), alt: bilingual.optional() }))
+        .array(
+          z.object({
+            src: image(),
+            colour: z.string().optional(),
+            /** What the photo shows; the page turns it into a description in both languages. */
+            view: z.enum(['sheet', 'flat', 'front', 'back', 'detail', 'styled', 'poster']).optional(),
+            /** A hand-written description, if the automatic one is not enough. */
+            alt: bilingual.optional(),
+          }),
+        )
         .min(1),
       /** A square close-up of the embroidery. */
       detail: image(),

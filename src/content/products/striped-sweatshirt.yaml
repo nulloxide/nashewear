@@ -18,11 +18,15 @@ cuts:
     image: ../../assets/products/striped-sweatshirt/cut-stripe-dark.png
 images:
   - src: ../../assets/products/striped-sweatshirt/01.jpg
+    view: flat
     colour: stripe-light
   - src: ../../assets/products/striped-sweatshirt/02.jpg
+    view: flat
     colour: stripe-dark
   - src: ../../assets/products/striped-sweatshirt/03.jpg
+    view: flat
     colour: stripe-light
   - src: ../../assets/products/striped-sweatshirt/04.jpg
+    view: detail
     colour: stripe-light
 detail: ../../assets/products/striped-sweatshirt/detail.jpg

@@ -16,5 +16,6 @@ cuts:
     image: ../../assets/products/mushroom/cut-navy.png
 images:
   - src: ../../assets/products/mushroom/01.jpg
+    view: sheet
     colour: navy
 detail: ../../assets/products/mushroom/detail.jpg

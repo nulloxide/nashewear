@@ -19,9 +19,12 @@ cuts:
     worn: true
 images:
   - src: ../../assets/products/camp/01.jpg
+    view: poster
     colour: navy
   - src: ../../assets/products/camp/02.jpg
+    view: front
     colour: navy
   - src: ../../assets/products/camp/03.jpg
+    view: flat
     colour: navy
 detail: ../../assets/products/camp/detail.jpg

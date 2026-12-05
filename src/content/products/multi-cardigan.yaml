@@ -19,7 +19,9 @@ cuts:
     image: ../../assets/products/multi-cardigan/cut-brown.png
 images:
   - src: ../../assets/products/multi-cardigan/01.jpg
+    view: flat
     colour: brown
   - src: ../../assets/products/multi-cardigan/02.jpg
+    view: detail
     colour: brown
 detail: ../../assets/products/multi-cardigan/detail.jpg

@@ -16,7 +16,9 @@ cuts:
     image: ../../assets/products/akvan-div/cut-cream.png
 images:
   - src: ../../assets/products/akvan-div/01.jpg
+    view: flat
     colour: cream
   - src: ../../assets/products/akvan-div/02.jpg
+    view: back
     colour: navy
 detail: ../../assets/products/akvan-div/detail.jpg

@@ -20,11 +20,15 @@ cuts:
     image: ../../assets/products/persian-cat/cut-brown.png
 images:
   - src: ../../assets/products/persian-cat/01.jpg
+    view: sheet
     colour: teal
   - src: ../../assets/products/persian-cat/02.jpg
+    view: flat
     colour: brown
   - src: ../../assets/products/persian-cat/03.jpg
+    view: detail
     colour: teal
   - src: ../../assets/products/persian-cat/04.jpg
+    view: styled
     colour: brown
 detail: ../../assets/products/persian-cat/detail.jpg

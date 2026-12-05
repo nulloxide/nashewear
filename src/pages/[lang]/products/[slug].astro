@@ -46,7 +46,23 @@ const firstColour = colourOf(startKey);
 // Words for each photo: the product file can give its own, otherwise the name, colour and number.
 const altFor = (image: (typeof images)[number], i: number) =>
   image.alt?.[lang] ??
-  [name[lang], image.colour && colourOf(image.colour)[lang], `${s.product.photo} ${i + 1}`].filter(Boolean).join(comma);
+  [
+    name[lang],
+    image.colour && colourOf(image.colour)[lang],
+    image.view ? s.product.views[image.view] : `${s.product.photo} ${i + 1}`,
+  ]
+    .filter(Boolean)
+    .join(comma);
+
+// A colour with no cut-out of its own borrows the best photo that shows it,
+// so the main picture never contradicts the colour someone picked.
+const standIns = colours
+  .filter((key) => !cuts.some((cut) => cut.colour === key))
+  .flatMap((key) => {
+    const tagged = images.filter((image) => image.colour === key);
+    const photo = tagged.find((image) => image.view !== 'detail') ?? tagged[0];
+    return photo ? [{ key, photo, index: images.indexOf(photo) }] : [];
+  });
 
 // Full-size versions for the enlarged view: the embroidery close-up first, then the photos.
 const large = await Promise.all(
@@ -69,6 +85,8 @@ const message = (colour: string, choice: string, price: string) =>
     url,
   ].join('\n');
 const startMessage = message(firstColour[lang], first.label, first.price);
+// Sent when the page's script has not run, so a stale choice can never be quoted.
+const askMessage = [s.order.ask, name[lang], url].join('\n');
 const others = hangable(products).filter((other) => other.id !== product.id);
 ---
 
@@ -83,6 +101,7 @@ const others = hangable(products).filter((other) => other.id !== product.id);
     data-l-option={s.product.option}
     data-l-price={s.product.price}
     data-l-shown={s.product.shown}
+    data-l-mismatch={s.product.mismatch}
     data-comma={comma}
   >
     <a class="back label" href={`${path(lang)}#collection`}>{s.product.back}</a>
@@ -111,6 +130,28 @@ const others = hangable(products).filter((other) => other.id !== product.id);
             ))
           }
         </div>
+        {
+          standIns.length > 0 && (
+            <div class="stand">
+              {standIns.map(({ key, photo, index }) => (
+                <Picture
+                  src={photo.src}
+                  alt={altFor(photo, index)}
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  widths={[420, 640, 900, 1280]}
+                  sizes="(min-width: 60rem) 40vw, 88vw"
+                  quality={64}
+                  loading="lazy"
+                  data-cut={key}
+                  data-cut-label={colourOf(key)[lang]}
+                  hidden
+                  pictureAttributes={{ style: 'display:contents' }}
+                />
+              ))}
+            </div>
+          )
+        }
         <button type="button" class="loupe" data-zoom="0" aria-label={s.product.closeUp}>
           <Picture
             src={detail}
@@ -143,7 +184,7 @@ const others = hangable(products).filter((other) => other.id !== product.id);
         <div class:list={['gallery', { single: images.length === 1 }]} data-gallery tabindex="-1">
           {
             images.map((image, i) => (
-              <button type="button" class="shot" data-zoom={i + 1} data-colour={image.colour} aria-label={s.product.enlarge}>
+              <button type="button" class="shot" data-zoom={i + 1} data-colour={image.colour} aria-label={`${s.product.enlarge}: ${altFor(image, i)}`}>
                 <Picture
                   src={image.src}
                   alt={altFor(image, i)}
@@ -179,6 +220,7 @@ const others = hangable(products).filter((other) => other.id !== product.id);
                 })
               }
             </div>
+            <p class="mismatch" data-mismatch role="status" hidden></p>
           </fieldset>
 
           <fieldset>
@@ -214,18 +256,33 @@ const others = hangable(products).filter((other) => other.id !== product.id);
 
         <section class="order" aria-labelledby="order-title">
           <h2 class="label" id="order-title">{s.order.summary}</h2>
-          <p class="summary" data-summary>
+          <p class="summary" data-summary data-live hidden>
             {name[lang]}{comma}{firstColour[lang]}{comma}{first.label}
           </p>
-          <p class="total" data-total>{first.price}</p>
+          <p class="total" data-total data-live hidden>{first.price}</p>
           <div class="actions">
-            <a class="btn" data-whatsapp href={links.whatsapp(startMessage)} rel="noopener">{s.order.whatsapp}</a>
-            <button type="button" class="btn btn--line" data-copy data-done={s.order.copied} data-text={startMessage}>
+            <a class="btn" data-whatsapp href={links.whatsapp(askMessage)} rel="noopener">{s.order.whatsapp}</a>
+            <button
+              type="button"
+              class="btn btn--line"
+              data-copy
+              data-live
+              hidden
+              data-done={s.order.copied}
+              data-failed={s.order.copyFailed}
+              data-text={startMessage}
+            >
               {s.order.copy}
             </button>
             <a class="btn btn--line" href={links.instagramDm} rel="noopener">{s.order.instagram}</a>
           </div>
-          <p class="hint" role="status" data-status>{s.order.copyHint}</p>
+          <p class="hint" role="status" data-status data-hint={s.order.copyHint} data-live hidden>
+            {s.order.copyHint}
+          </p>
+          <label class="manual" data-manual hidden>
+            <span class="label">{s.order.manual}</span>
+            <textarea readonly rows="7" dir="auto"></textarea>
+          </label>
           {s.order.shipping && <p class="hint">{s.order.shipping}</p>}
         </section>
 
@@ -288,17 +345,27 @@ const others = hangable(products).filter((other) => other.id !== product.id);
       const whatsapp = root.querySelector<HTMLAnchorElement>('[data-whatsapp]')!;
       whatsapp.href = whatsapp.href.replace(/\?text=.*$/, '?text=' + encodeURIComponent(text));
       root.querySelector<HTMLElement>('[data-copy]')!.dataset.text = text;
+      const manual = root.querySelector<HTMLElement>('[data-manual]')!;
+      if (!manual.hidden) manual.querySelector('textarea')!.value = text;
+      // from here on the summary, the price and the buttons all describe the same choice
+      root.querySelectorAll<HTMLElement>('[data-live]').forEach((el) => (el.hidden = false));
     };
 
     // ---- choosing a colour shows that garment, and brings its photo forward on a phone
     const showColour = (key: string) => {
-      const cutouts = [...root.querySelectorAll<HTMLImageElement>('[data-cut]')];
-      const match = cutouts.find((img) => img.dataset.cut === key);
-      if (match) {
-        cutouts.forEach((img) => (img.hidden = img !== match));
-        const shown = root.querySelector('[data-shown]');
-        if (shown) shown.textContent = `${d.lShown} ${match.dataset.cutLabel}`;
-      }
+      // every picture that can stand in the main area: the cut-outs first, then borrowed photos
+      const pictures = [...root.querySelectorAll<HTMLImageElement>('[data-cut]')];
+      const match = pictures.find((img) => img.dataset.cut === key) ?? pictures[0]!;
+      pictures.forEach((img) => (img.hidden = img !== match));
+      const shown = root.querySelector('[data-shown]');
+      if (shown) shown.textContent = `${d.lShown} ${match.dataset.cutLabel}`;
+      // no picture of this colour at all: say so, right beside the choice
+      const note = root.querySelector<HTMLElement>('[data-mismatch]')!;
+      const differs = match.dataset.cut !== key;
+      note.hidden = !differs;
+      note.textContent = differs
+        ? d.lMismatch!.replace('{shown}', match.dataset.cutLabel!).replace('{chosen}', picked('colour').dataset.label!)
+        : '';
       const gallery = root.querySelector<HTMLElement>('[data-gallery]')!;
       const photo = gallery.querySelector<HTMLElement>(`[data-colour="${key}"]`);
       if (photo && gallery.scrollWidth > gallery.clientWidth + 4) {
@@ -319,22 +386,44 @@ const others = hangable(products).filter((other) => other.id !== product.id);
 
     // ---- copy the order, for Instagram
     const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const manual = root.querySelector<HTMLElement>('[data-manual]')!;
     const idle = copy.textContent;
     copy.addEventListener('click', async () => {
       const text = copy.dataset.text!;
+      let copied = false;
       try {
         await navigator.clipboard.writeText(text);
+        copied = true;
       } catch {
+        // older browsers and some in-app browsers: try the long-standing way, and believe its answer
         const area = document.createElement('textarea');
         area.value = text;
-        area.style.cssText = 'position:fixed;opacity:0';
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;top:0;opacity:0';
         document.body.append(area);
         area.select();
-        document.execCommand('copy');
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
         area.remove();
       }
-      copy.textContent = copy.dataset.done!;
-      setTimeout(() => (copy.textContent = idle), 2200);
+      if (copied) {
+        manual.hidden = true;
+        status.textContent = status.dataset.hint!;
+        copy.textContent = copy.dataset.done!;
+        setTimeout(() => (copy.textContent = idle), 2200);
+      } else {
+        // could not copy: show the text itself so it can be selected by hand
+        const field = manual.querySelector('textarea')!;
+        field.value = text;
+        manual.hidden = false;
+        status.textContent = copy.dataset.failed!;
+        field.focus();
+        field.select();
+      }
     });
 
     // ---- phone: which photo of how many
@@ -443,8 +532,12 @@ const others = hangable(products).filter((other) => other.id !== product.id);
     max-height: min(68svh, 44rem);
     object-fit: contain;
   }
-  .cuts :global(img[hidden]) {
-    display: none;
+  /* a photo standing in for a colour that has no cut-out */
+  .stand :global(img) {
+    width: auto;
+    max-width: 100%;
+    max-height: min(68svh, 44rem);
+    border-radius: 4px;
   }
   .loupe {
     position: absolute;
@@ -595,6 +688,12 @@ const others = hangable(products).filter((other) => other.id !== product.id);
     border-color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--ink);
   }
+  .mismatch {
+    margin-top: 0.8rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--thread);
+    font-size: var(--step--1);
+  }
   .choices {
     display: grid;
     border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
@@ -689,6 +788,24 @@ const others = hangable(products).filter((other) => other.id !== product.id);
     margin-top: 0.4rem;
     font-size: var(--step--1);
     color: var(--ink-soft);
+  }
+  .manual {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+  }
+  .manual textarea {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 4px;
+    background: var(--stone);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    resize: vertical;
   }
   .every ul {
     display: grid;

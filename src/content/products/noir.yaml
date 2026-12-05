@@ -16,9 +16,12 @@ cuts:
     image: ../../assets/products/noir/cut-sky.png
 images:
   - src: ../../assets/products/noir/01.jpg
+    view: sheet
     colour: sky
   - src: ../../assets/products/noir/02.jpg
+    view: back
     colour: navy
   - src: ../../assets/products/noir/03.jpg
+    view: back
     colour: navy
 detail: ../../assets/products/noir/detail.jpg

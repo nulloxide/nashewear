@@ -18,14 +18,20 @@ cuts:
     image: ../../assets/products/donkey/cut-brown.png
 images:
   - src: ../../assets/products/donkey/01.jpg
+    view: sheet
     colour: brown
   - src: ../../assets/products/donkey/02.jpg
+    view: sheet
     colour: brown
   - src: ../../assets/products/donkey/03.jpg
+    view: front
   - src: ../../assets/products/donkey/04.jpg
+    view: front
     colour: brown
   - src: ../../assets/products/donkey/05.jpg
+    view: detail
     colour: brown
   - src: ../../assets/products/donkey/06.jpg
+    view: detail
     colour: teal
 detail: ../../assets/products/donkey/detail.jpg
